@@ -285,3 +285,29 @@ body {
 .force-poll-btn:hover {
   background: rgba(147, 197, 253, 0.15);
 }
+
+@keyframes flashGreen {
+  0% {
+    background-color: #bbf7d0;
+  }
+  100% {
+    background-color: #f4f6f9;
+  }
+}
+
+@keyframes flashRed {
+  0% {
+    background-color: #fecaca;
+  }
+  100% {
+    background-color: #f4f6f9;
+  }
+}
+
+.ticker-card.flash-up {
+  animation: flashGreen 1s ease-out;
+}
+
+.ticker-card.flash-down {
+  animation: flashRed 1s ease-out;
+}

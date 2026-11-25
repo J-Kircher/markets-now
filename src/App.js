@@ -9,8 +9,6 @@ const DEFAULT_TICKERS = [
   { symbol: 'NVDA', label: 'NVIDIA' },
 ];
 
-const DEFAULT_REFRESH_INTERVAL = 30;
-
 const INTERVAL_OPTIONS = [
   { label: '10 seconds', value: 10 },
   { label: '15 seconds', value: 15 },
@@ -29,10 +27,11 @@ export default function App() {
 
   const [pollInterval, setPollInterval] = useState(() => {
     const savedInterval = localStorage.getItem('markets_now_interval');
-    return savedInterval ? Number(savedInterval) : DEFAULT_REFRESH_INTERVAL;
+    return savedInterval ? Number(savedInterval) : 30;
   });
 
   const [quotes, setQuotes] = useState({});
+  const [flashes, setFlashes] = useState({});
   const [lastUpdated, setLastUpdated] = useState(null);
   const [isMarketOpen, setIsMarketOpen] = useState(true);
   const [forcePoll, setForcePoll] = useState(false);
@@ -74,11 +73,10 @@ export default function App() {
         const results = await Promise.all(
           tickers.map(async (item) => {
             const url =
-              'https://finnhub.io/api/v1/quote?symbol=' +
+              'https://finnhub.io' +
               encodeURIComponent(item.symbol.toUpperCase()) +
               '&token=' +
-              (API_KEY || '').trim();
-
+              API_KEY;
             const res = await fetch(url);
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
@@ -97,7 +95,20 @@ export default function App() {
           }
         });
 
-        setQuotes((prev) => ({ ...prev, ...updatedQuotes }));
+        setQuotes((prev) => {
+          const newFlashes = {};
+          Object.keys(updatedQuotes).forEach((sym) => {
+            if (prev[sym] && updatedQuotes[sym].price !== prev[sym].price) {
+              newFlashes[sym] = updatedQuotes[sym].price > prev[sym].price ? 'up' : 'down';
+            }
+          });
+          if (Object.keys(newFlashes).length > 0) {
+            setFlashes(newFlashes);
+            setTimeout(() => setFlashes({}), 1000);
+          }
+          return { ...prev, ...updatedQuotes };
+        });
+
         setLastUpdated(new Date());
         setErrorMsg('');
       } catch (err) {
@@ -150,7 +161,7 @@ export default function App() {
 
   const handleReset = () => {
     setTickers(DEFAULT_TICKERS);
-    setPollInterval(DEFAULT_REFRESH_INTERVAL);
+    setPollInterval(30);
   };
 
   const displayDate = (lastUpdated || new Date()).toLocaleDateString('en-US', {
@@ -207,9 +218,10 @@ export default function App() {
           const isPositive = quote ? quote.changePercent >= 0 : true;
           const scaledPrice = quote ? quote.price * mult : null;
           const scaledChange = quote ? quote.changeAmount * mult : null;
+          const flashClass = flashes[item.symbol] ? ' flash-' + flashes[item.symbol] : '';
 
           return (
-            <div key={item.symbol} className="ticker-card">
+            <div key={item.symbol} className={'ticker-card' + flashClass}>
               <div className="ticker-name-group">
                 <span className="ticker-name">{item.label}</span>
                 {item.label !== item.symbol && <span className="ticker-symbol">{item.symbol}</span>}
