@@ -73,10 +73,10 @@ export default function App() {
         const results = await Promise.all(
           tickers.map(async (item) => {
             const url =
-              'https://finnhub.io' +
+              'https://finnhub.io/api/v1/quote?symbol=' +
               encodeURIComponent(item.symbol.toUpperCase()) +
               '&token=' +
-              API_KEY;
+              (API_KEY || '').trim();
             const res = await fetch(url);
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
