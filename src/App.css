@@ -1,38 +1,287 @@
-.App {
-  text-align: center;
+* {
+  box-sizing: border-box;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+body {
+  margin: 0;
+  background-color: #062154;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
+.markets-board {
+  background: linear-gradient(135deg, #0b3d91 0%, #062154 100%);
+  color: #ffffff;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  padding: 20px 24px;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+}
+
+.markets-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.date-banner {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
+  border-top: 2px solid #6ba4ff;
+  border-left: 2px solid #6ba4ff;
+  padding: 2px 12px 0 10px;
+}
+
+.date-text {
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.slash-accent {
+  color: #4da3ff;
+  font-size: 2.1rem;
+  font-weight: 300;
+  margin-left: 12px;
+}
+
+.board-title {
+  margin: 2px 0 0 24px;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.edit-toggle-btn {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.error-banner {
+  background-color: #991b1b;
+  color: #ffffff;
+  padding: 8px 12px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+}
+
+.customize-panel {
+  background: rgba(0, 0, 0, 0.25);
+  padding: 12px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+
+.add-ticker-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.add-ticker-form input {
+  padding: 8px 10px;
+  border: none;
+  border-radius: 3px;
+  font-size: 0.9rem;
+  flex: 1;
+  min-width: 120px;
+}
+
+.add-ticker-form button {
+  background-color: #2563eb;
   color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 3px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-.App-link {
-  color: #61dafb;
+.add-ticker-form button.reset-btn {
+  background-color: #4b5563;
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.interval-row {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.interval-row select {
+  padding: 6px 10px;
+  border: none;
+  border-radius: 3px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #111827;
+  background-color: #ffffff;
+  cursor: pointer;
+}
+
+.cards-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  justify-content: center;
+}
+
+.ticker-card {
+  background-color: #f4f6f9;
+  color: #111827;
+  display: grid;
+  grid-template-columns: 2.1fr 1.1fr 1.1fr 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 20px;
+  border-radius: 2px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.25);
+}
+
+.ticker-name-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ticker-name {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.ticker-symbol {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.ticker-price {
+  font-size: 1.45rem;
+  font-weight: 800;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ticker-percent-col {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.ticker-change {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ticker-amount-col {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.ticker-amount {
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.positive {
+  color: #15803d;
+}
+
+.negative {
+  color: #b91c1c;
+}
+
+.triangle {
+  font-size: 0.95rem;
+}
+
+.loading-text {
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+
+.remove-btn {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+  border-radius: 3px;
+  width: 28px;
+  height: 28px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.remove-btn:hover {
+  background: #fecaca;
+}
+
+.markets-footer {
+  margin-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  color: #93c5fd;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.status-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.status-dot.active {
+  background-color: #22c55e;
+  box-shadow: 0 0 6px #22c55e;
+}
+
+.status-dot.closed {
+  background-color: #94a3b8;
+}
+
+.force-poll-btn {
+  background: transparent;
+  color: #93c5fd;
+  border: 1px solid #93c5fd;
+  border-radius: 3px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.force-poll-btn:hover {
+  background: rgba(147, 197, 253, 0.15);
 }
