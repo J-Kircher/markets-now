@@ -1,70 +1,59 @@
-# Getting Started with Create React App
+# Markets Now
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A real-time React stock and index dashboard styled after a broadcast market board. It tracks live quotes via the Finnhub API and runs in a borderless Microsoft Edge desktop window during US market hours.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- **Default Watchlist:** Tracks Dow Industrials (`DIA` with a `100x` point multiplier), S&P 500 (`SPY`), Nasdaq Composite (`QQQ`), Euro Stoxx 50 (`FEZ`), and NVIDIA (`NVDA`).
+- **Four-Column Layout:** Displays ticker name, scaled price, percentage change, and net point or dollar change.
+- **Price-Flash Animations:** Pulses soft green or red whenever a quote ticks up or down on refresh.
+- **Customizable Board:** Add or remove custom symbols and select refresh intervals (`10s`, `15s`, `30s`, `1m`, or `5m`), saved automatically in `localStorage`.
+- **Market-Hours Awareness:** Automatically polls during US market hours (`9:30 AM – 4:00 PM ET`, Monday–Friday) with a live 1-second countdown timer and an optional after-hours polling toggle.
 
-### `npm start`
+## Setup & Local Development
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+1. **Install dependencies:**
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+   ```bash
+   npm install
+   ```
 
-### `npm test`
+2. **Configure environment variables:**
+   Copy `.env.example` to `.env` and add your free API key from `finnhub.io`:
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+   ```env
+   PORT=1969
+   REACT_APP_FINNHUB_KEY=your_finnhub_api_key_here
+   DISABLE_ESLINT_PLUGIN=true
+   ```
 
-### `npm run build`
+3. **Run in development mode:**
+   ```bash
+   npm start
+   ```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Production Build & Desktop Window Launcher
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+1. **Build the production bundle and install `http-server`:**
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+   ```bash
+   npm run build
+   npm install -g http-server
+   ```
 
-### `npm run eject`
+2. **Launch in a borderless Edge window (`MarketsNow.bat`):**
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+   ```bat
+   @echo off
+   cd /d "C:\Users\your-user-id\Documents\React\markets-now"
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+   start /min "MarketsNowServer" cmd /c "http-server build -a 127.0.0.1 -p 1969 -c-1"
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+   timeout /t 2 /nobreak >nul
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+   start /wait "" msedge --app=http://127.0.0.1:1969 --user-data-dir="%TEMP%\MarketsNowProfile" --window-size=680,620
 
-## Learn More
+   taskkill /FI "WINDOWTITLE eq MarketsNowServer*" /T /F >nul 2>&1
+   ```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+   Closing the borderless window automatically stops the background `http-server` process.
