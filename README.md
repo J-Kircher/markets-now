@@ -4,7 +4,7 @@ A real-time React stock and index dashboard styled after a broadcast market boar
 
 ## Features
 
-- **Default Watchlist:** Tracks Dow Industrials (`DIA` with a `100x` point multiplier), S&P 500 (`SPY`), Nasdaq Composite (`QQQ`), Euro Stoxx 50 (`FEZ`), and NVIDIA (`NVDA`).
+- **Default Watchlist:** Tracks Dow Industrials (`DIA` with a `100x` point multiplier), S&P 500 (`SPY` with a `10x` point multiplier), Nasdaq Composite (`QQQ` with a `37x` point multiplier), Euro Stoxx 50 (`FEZ`), and NVIDIA (`NVDA`).
 - **Four-Column Layout:** Displays ticker name, scaled price, percentage change, and net point or dollar change.
 - **Price-Flash Animations:** Pulses soft green or red whenever a quote ticks up or down on refresh.
 - **Customizable Board:** Add or remove custom symbols and select refresh intervals (`10s`, `15s`, `30s`, `1m`, or `5m`), saved automatically in `localStorage`.
