@@ -181,7 +181,6 @@ export default function App() {
         <div>
           <div className="date-banner">
             <span className="date-text">{displayDate}</span>
-            <span className="slash-accent">/</span>
           </div>
           <h1 className="board-title">MARKETS NOW</h1>
         </div>
