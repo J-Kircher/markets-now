@@ -52,6 +52,7 @@ export default function App() {
     forcePoll,
     secondsUntilNext,
     toggleForcePoll,
+    refreshNow,
   } = useMarketData(tickers, pollInterval, setErrorMsg);
 
   const handleAddTicker = (rawSymbol, rawLabel) => {
@@ -129,6 +130,7 @@ export default function App() {
         secondsUntilNext={secondsUntilNext}
         lastUpdated={lastUpdated}
         onToggleForcePoll={toggleForcePoll}
+        onRefreshNow={refreshNow}
       />
     </div>
   );

@@ -7,6 +7,7 @@ export default function Footer({
   secondsUntilNext,
   lastUpdated,
   onToggleForcePoll,
+  onRefreshNow,
 }) {
   const dotClass = isMarketOpen
     ? 'status-dot active'
@@ -29,7 +30,13 @@ export default function Footer({
           </button>
         )}
       </div>
-      <span>Updated: {lastUpdated ? lastUpdated.toLocaleTimeString() : '--:--:--'}</span>
+
+      <div className="status-group">
+        <span>Updated: {lastUpdated ? lastUpdated.toLocaleTimeString() : '--:--:--'}</span>
+        <button className="force-poll-btn" onClick={onRefreshNow}>
+          Refresh Now
+        </button>
+      </div>
     </footer>
   );
 }

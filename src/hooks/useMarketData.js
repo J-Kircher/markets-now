@@ -148,6 +148,11 @@ export default function useMarketData(tickers, pollInterval, onError) {
     return () => clearInterval(timer);
   }, [fetchQuotes, forcePoll, pollInterval]);
 
+  const refreshNow = () => {
+    fetchQuotes(true);
+    setSecondsUntilNext(pollInterval);
+  };
+
   return {
     quotes,
     flashes,
@@ -157,5 +162,6 @@ export default function useMarketData(tickers, pollInterval, onError) {
     forcePoll,
     secondsUntilNext,
     toggleForcePoll: () => setForcePoll((prev) => !prev),
+    refreshNow,
   };
 }
