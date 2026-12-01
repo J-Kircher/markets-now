@@ -1,0 +1,45 @@
+.markets-footer {
+  margin-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  color: #93c5fd;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.status-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.status-dot.active {
+  background-color: #22c55e;
+  box-shadow: 0 0 6px #22c55e;
+}
+
+.status-dot.closed {
+  background-color: #94a3b8;
+}
+
+.force-poll-btn {
+  background: transparent;
+  color: #93c5fd;
+  border: 1px solid #93c5fd;
+  border-radius: 3px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.force-poll-btn:hover {
+  background: rgba(147, 197, 253, 0.15);
+}

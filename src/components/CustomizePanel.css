@@ -1,0 +1,57 @@
+.customize-panel {
+  background: rgba(0, 0, 0, 0.25);
+  padding: 12px;
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+
+.add-ticker-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.add-ticker-form input {
+  padding: 8px 10px;
+  border: none;
+  border-radius: 3px;
+  font-size: 0.9rem;
+  flex: 1;
+  min-width: 120px;
+}
+
+.add-ticker-form button {
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 3px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.add-ticker-form button.reset-btn {
+  background-color: #4b5563;
+}
+
+.interval-row {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.interval-row select {
+  padding: 6px 10px;
+  border: none;
+  border-radius: 3px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #111827;
+  background-color: #ffffff;
+  cursor: pointer;
+}

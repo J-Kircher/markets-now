@@ -1,0 +1,140 @@
+.ticker-wrapper {
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.25);
+}
+
+.ticker-card {
+  background-color: #f4f6f9;
+  color: #111827;
+  display: grid;
+  grid-template-columns: 2.1fr 1.1fr 1.1fr 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 20px;
+}
+
+.ticker-card.clickable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.ticker-card.clickable:hover {
+  background-color: #e9eef5;
+}
+
+.ticker-name-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.chevron {
+  font-size: 0.9rem;
+  color: #4b5563;
+  width: 12px;
+}
+
+.ticker-name {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.ticker-symbol {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.ticker-price {
+  font-size: 1.45rem;
+  font-weight: 800;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ticker-percent-col {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.ticker-change {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ticker-amount-col {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.ticker-amount {
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.positive {
+  color: #15803d;
+}
+
+.negative {
+  color: #b91c1c;
+}
+
+.triangle {
+  font-size: 0.95rem;
+}
+
+.loading-text {
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+
+.remove-btn {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+  border-radius: 3px;
+  width: 28px;
+  height: 28px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.remove-btn:hover {
+  background: #fecaca;
+}
+
+.accordion-panel {
+  background-color: #e2e8f0;
+  color: #1e293b;
+  padding: 10px 18px 12px 18px;
+  border-top: 1px solid #cbd5e1;
+}
+
+@keyframes flashGreen {
+  0% { background-color: #bbf7d0; }
+  100% { background-color: #f4f6f9; }
+}
+
+@keyframes flashRed {
+  0% { background-color: #fecaca; }
+  100% { background-color: #f4f6f9; }
+}
+
+.ticker-card.flash-up {
+  animation: flashGreen 1s ease-out;
+}
+
+.ticker-card.flash-down {
+  animation: flashRed 1s ease-out;
+}
