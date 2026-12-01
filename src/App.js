@@ -1,60 +1,70 @@
-import React, { useState, useEffect, useCallback } from "react";
-import "./App.css";
+import React, { useState, useEffect, useCallback } from 'react';
+import './App.css';
 
 const DEFAULT_TICKERS = [
-  { symbol: "DIA", label: "DOW INDUSTRIALS (ETF)", multiplier: 100 },
-  { symbol: "SPY", label: "S&P 500 (ETF)", multiplier: 10 },
-  { symbol: "QQQ", label: "NASDAQ COMP (QQQ x37)", multiplier: 37 },
-  { symbol: "FEZ", label: "EURO STOXX 50 (ETF)" },
-  { symbol: "NVDA", label: "NVIDIA" },
+  { symbol: 'DIA', label: 'DOW INDUSTRIALS (ETF)', multiplier: 100 },
+  { symbol: 'SPY', label: 'S&P 500 (ETF)', multiplier: 10 },
+  { symbol: 'QQQ', label: 'NASDAQ COMPOSITE (QQQ x37)', multiplier: 37 },
+  { symbol: 'FEZ', label: 'EURO STOXX 50 (ETF)' },
+  { symbol: 'NVDA', label: 'NVIDIA' },
 ];
 
 const INTERVAL_OPTIONS = [
-  { label: "10 seconds", value: 10 },
-  { label: "15 seconds", value: 15 },
-  { label: "30 seconds", value: 30 },
-  { label: "1 minute", value: 60 },
-  { label: "5 minutes", value: 300 },
+  { label: '10 seconds', value: 10 },
+  { label: '15 seconds', value: 15 },
+  { label: '30 seconds', value: 30 },
+  { label: '1 minute', value: 60 },
+  { label: '5 minutes', value: 300 },
 ];
 
-const API_KEY = (process.env.REACT_APP_FINNHUB_KEY || "").trim();
+const API_KEY = (process.env.REACT_APP_FINNHUB_KEY || '').trim();
+
+const getTodayKey = () => {
+  const now = new Date();
+  const etStr = now.toLocaleDateString('en-US', { timeZone: 'America/New_York' });
+  return 'markets_now_history_' + etStr;
+};
 
 export default function App() {
   const [tickers, setTickers] = useState(() => {
-    const saved = localStorage.getItem("markets_now_tickers");
+    const saved = localStorage.getItem('markets_now_tickers');
     return saved ? JSON.parse(saved) : DEFAULT_TICKERS;
   });
 
   const [pollInterval, setPollInterval] = useState(() => {
-    const savedInterval = localStorage.getItem("markets_now_interval");
+    const savedInterval = localStorage.getItem('markets_now_interval');
     return savedInterval ? Number(savedInterval) : 30;
+  });
+
+  const [history, setHistory] = useState(() => {
+    const savedHist = localStorage.getItem(getTodayKey());
+    return savedHist ? JSON.parse(savedHist) : {};
   });
 
   const [quotes, setQuotes] = useState({});
   const [flashes, setFlashes] = useState({});
+  const [expandedSymbol, setExpandedSymbol] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [isMarketOpen, setIsMarketOpen] = useState(true);
   const [forcePoll, setForcePoll] = useState(false);
   const [secondsUntilNext, setSecondsUntilNext] = useState(pollInterval);
   const [isEditing, setIsEditing] = useState(false);
-  const [newSymbol, setNewSymbol] = useState("");
-  const [newLabel, setNewLabel] = useState("");
-  const [errorMsg, setErrorMsg] = useState("");
+  const [newSymbol, setNewSymbol] = useState('');
+  const [newLabel, setNewLabel] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
-    localStorage.setItem("markets_now_tickers", JSON.stringify(tickers));
+    localStorage.setItem('markets_now_tickers', JSON.stringify(tickers));
   }, [tickers]);
 
   useEffect(() => {
-    localStorage.setItem("markets_now_interval", String(pollInterval));
+    localStorage.setItem('markets_now_interval', String(pollInterval));
     setSecondsUntilNext(pollInterval);
   }, [pollInterval]);
 
   const checkMarketStatus = () => {
     const now = new Date();
-    const etTime = new Date(
-      now.toLocaleString("en-US", { timeZone: "America/New_York" }),
-    );
+    const etTime = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
     const day = etTime.getDay();
     const minutesOfDay = etTime.getHours() * 60 + etTime.getMinutes();
     return day >= 1 && day <= 5 && minutesOfDay >= 570 && minutesOfDay < 960;
@@ -67,7 +77,7 @@ export default function App() {
       if (!open && !forcePoll && !ignoreMarketClosed) return;
 
       if (!API_KEY) {
-        setErrorMsg("Missing REACT_APP_FINNHUB_KEY in .env file.");
+        setErrorMsg('Missing REACT_APP_FINNHUB_KEY in .env file.');
         return;
       }
 
@@ -80,17 +90,24 @@ export default function App() {
               "&token=" +
               (API_KEY || "").trim();
             const res = await fetch(url);
-            if (!res.ok) throw new Error("HTTP " + res.status);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
             return { symbol: item.symbol, data };
-          }),
+          })
         );
 
         const updatedQuotes = {};
+        const nowLabel = new Date().toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        });
+
         results.forEach(({ symbol, data }) => {
-          if (data && typeof data.c === "number" && data.c > 0) {
+          if (data && typeof data.c === 'number' && data.c > 0) {
             updatedQuotes[symbol] = {
               price: data.c,
+              prevClose: data.pc ?? data.c,
               changeAmount: data.d ?? 0,
               changePercent: data.dp ?? 0,
             };
@@ -101,8 +118,7 @@ export default function App() {
           const newFlashes = {};
           Object.keys(updatedQuotes).forEach((sym) => {
             if (prev[sym] && updatedQuotes[sym].price !== prev[sym].price) {
-              newFlashes[sym] =
-                updatedQuotes[sym].price > prev[sym].price ? "up" : "down";
+              newFlashes[sym] = updatedQuotes[sym].price > prev[sym].price ? 'up' : 'down';
             }
           });
           if (Object.keys(newFlashes).length > 0) {
@@ -112,14 +128,30 @@ export default function App() {
           return { ...prev, ...updatedQuotes };
         });
 
+        setHistory((prevHist) => {
+          const nextHist = { ...prevHist };
+          Object.keys(updatedQuotes).forEach((sym) => {
+            const list = nextHist[sym] ? [...nextHist[sym]] : [];
+            const latestPrice = updatedQuotes[sym].price;
+            if (list.length === 0 || list[list.length - 1].time !== nowLabel) {
+              list.push({ time: nowLabel, price: latestPrice });
+            }
+            if (list.length > 800) list.shift();
+            nextHist[sym] = list;
+          });
+          localStorage.setItem(getTodayKey(), JSON.stringify(nextHist));
+          return nextHist;
+        });
+
         setLastUpdated(new Date());
-        setErrorMsg("");
+        setErrorMsg('');
       } catch (err) {
-        setErrorMsg("Fetch failed: " + err.message);
+        setErrorMsg('Fetch failed: ' + err.message);
       }
     },
-    [tickers, forcePoll],
+    [tickers, forcePoll]
   );
+
   useEffect(() => {
     fetchQuotes(true);
     setSecondsUntilNext(pollInterval);
@@ -149,23 +181,19 @@ export default function App() {
     const cleanSymbol = newSymbol.trim().toUpperCase();
     if (!cleanSymbol) return;
     if (tickers.some((t) => t.symbol === cleanSymbol)) {
-      setErrorMsg(cleanSymbol + " is already on the board.");
+      setErrorMsg(cleanSymbol + ' is already on the board.');
       return;
     }
-    setTickers([
-      ...tickers,
-      {
-        symbol: cleanSymbol,
-        label: newLabel.trim().toUpperCase() || cleanSymbol,
-      },
-    ]);
-    setNewSymbol("");
-    setNewLabel("");
-    setErrorMsg("");
+    setTickers([...tickers, { symbol: cleanSymbol, label: newLabel.trim().toUpperCase() || cleanSymbol }]);
+    setNewSymbol('');
+    setNewLabel('');
+    setErrorMsg('');
   };
 
-  const handleRemoveTicker = (symbolToRemove) => {
+  const handleRemoveTicker = (e, symbolToRemove) => {
+    e.stopPropagation();
     setTickers(tickers.filter((t) => t.symbol !== symbolToRemove));
+    if (expandedSymbol === symbolToRemove) setExpandedSymbol(null);
   };
 
   const handleReset = () => {
@@ -173,37 +201,73 @@ export default function App() {
     setPollInterval(30);
   };
 
-  const displayDate = (lastUpdated || new Date()).toLocaleDateString("en-US", {
-    month: "2-digit",
-    day: "2-digit",
-    year: "2-digit",
-  });
+  const toggleAccordion = (symbol) => {
+    if (isEditing) return;
+    setExpandedSymbol((prev) => (prev === symbol ? null : symbol));
+  };
 
-  const dotClass = isMarketOpen
-    ? "status-dot active"
-    : forcePoll
-      ? "status-dot active"
-      : "status-dot closed";
-  let statusLabel = "MARKETS CLOSED (PAUSED)";
-  if (isMarketOpen)
-    statusLabel = "MARKET OPEN - LIVE (" + secondsUntilNext + "s)";
-  else if (forcePoll)
-    statusLabel = "AFTER-HOURS POLLING (" + secondsUntilNext + "s)";
+  const renderSvgChart = (points, mult, prevClose, isPositive) => {
+    const w = 560;
+    const h = 110;
+    const pad = 10;
+    const scaled = points.map((p) => p.price * mult);
+    const scaledPrev = prevClose ? prevClose * mult : scaled[0];
+    const allVals = [...scaled, scaledPrev];
+    const minVal = Math.min(...allVals);
+    const maxVal = Math.max(...allVals);
+    const span = maxVal - minVal || 1;
+    const strokeColor = isPositive ? '#16a34a' : '#dc2626';
+
+    const coords = scaled.map((val, idx) => {
+      const x = scaled.length === 1 ? w / 2 : pad + (idx / (scaled.length - 1)) * (w - pad * 2);
+      const y = h - pad - ((val - minVal) / span) * (h - pad * 2);
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    });
+
+    const prevY = (h - pad - ((scaledPrev - minVal) / span) * (h - pad * 2)).toFixed(1);
+    const areaPoints =
+      pad + ',' + (h - pad) + ' ' + coords.join(' ') + ' ' + (w - pad) + ',' + (h - pad);
+
+    return (
+      <div className="chart-box">
+        <div className="chart-meta">
+          <span>High: {Math.max(...scaled).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+          <span>Low: {Math.min(...scaled).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+          <span>Prev Close: {scaledPrev.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+          <span>{points.length} ticks today</span>
+        </div>
+        <svg viewBox={'0 0 ' + w + ' ' + h} className="intraday-svg">
+          <line x1={pad} y1={prevY} x2={w - pad} y2={prevY} stroke="#94a3b8" strokeDasharray="4 4" strokeWidth="1.2" />
+          {scaled.length > 1 && <polygon points={areaPoints} fill={strokeColor} fillOpacity="0.14" />}
+          {scaled.length > 1 ? (
+            <polyline fill="none" stroke={strokeColor} strokeWidth="2.5" points={coords.join(' ')} />
+          ) : (
+            <circle cx={w / 2} cy={prevY} r="4.5" fill={strokeColor} />
+          )}
+        </svg>
+        <div className="chart-times">
+          <span>{points[0].time}</span>
+          <span>{points[points.length - 1].time}</span>
+        </div>
+      </div>
+    );
+  };
+
+  const displayDate = (lastUpdated || new Date()).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit' });
+  const dotClass = isMarketOpen ? 'status-dot active' : forcePoll ? 'status-dot active' : 'status-dot closed';
+  let statusLabel = 'MARKETS CLOSED (PAUSED)';
+  if (isMarketOpen) statusLabel = 'MARKET OPEN - LIVE (' + secondsUntilNext + 's)';
+  else if (forcePoll) statusLabel = 'AFTER-HOURS POLLING (' + secondsUntilNext + 's)';
 
   return (
     <div className="markets-board">
       <header className="markets-header">
         <div>
-          <div className="date-banner">
-            <span className="date-text">{displayDate}</span>
-          </div>
+          <div className="date-banner"><span className="date-text">{displayDate}</span></div>
           <h1 className="board-title">MARKETS NOW</h1>
         </div>
-        <button
-          className="edit-toggle-btn"
-          onClick={() => setIsEditing(!isEditing)}
-        >
-          {isEditing ? "Done" : "Customize"}
+        <button className="edit-toggle-btn" onClick={() => setIsEditing(!isEditing)}>
+          {isEditing ? 'Done' : 'Customize'}
         </button>
       </header>
 
@@ -212,37 +276,16 @@ export default function App() {
       {isEditing && (
         <div className="customize-panel">
           <form onSubmit={handleAddTicker} className="add-ticker-form">
-            <input
-              type="text"
-              placeholder="Symbol (e.g., AAPL)"
-              value={newSymbol}
-              onChange={(e) => setNewSymbol(e.target.value)}
-              maxLength={10}
-              required
-            />
-            <input
-              type="text"
-              placeholder="Display Name (optional)"
-              value={newLabel}
-              onChange={(e) => setNewLabel(e.target.value)}
-              maxLength={28}
-            />
+            <input type="text" placeholder="Symbol (e.g., AAPL)" value={newSymbol} onChange={(e) => setNewSymbol(e.target.value)} maxLength={10} required />
+            <input type="text" placeholder="Display Name (optional)" value={newLabel} onChange={(e) => setNewLabel(e.target.value)} maxLength={28} />
             <button type="submit">Add</button>
-            <button type="button" className="reset-btn" onClick={handleReset}>
-              Reset Default
-            </button>
+            <button type="button" className="reset-btn" onClick={handleReset}>Reset Default</button>
           </form>
           <div className="interval-row">
             <label htmlFor="interval-select">Refresh Interval:</label>
-            <select
-              id="interval-select"
-              value={pollInterval}
-              onChange={(e) => setPollInterval(Number(e.target.value))}
-            >
+            <select id="interval-select" value={pollInterval} onChange={(e) => setPollInterval(Number(e.target.value))}>
               {INTERVAL_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
               ))}
             </select>
           </div>
@@ -256,71 +299,54 @@ export default function App() {
           const isPositive = quote ? quote.changePercent >= 0 : true;
           const scaledPrice = quote ? quote.price * mult : null;
           const scaledChange = quote ? quote.changeAmount * mult : null;
-          const flashClass = flashes[item.symbol]
-            ? " flash-" + flashes[item.symbol]
-            : "";
+          const flashClass = flashes[item.symbol] ? ' flash-' + flashes[item.symbol] : '';
+          const isOpen = expandedSymbol === item.symbol;
+          const tickerPoints = history[item.symbol] || [];
 
           return (
-            <div key={item.symbol} className={"ticker-card" + flashClass}>
-              <div className="ticker-name-group">
-                <span className="ticker-name">{item.label}</span>
-                {item.label !== item.symbol && (
-                  <span className="ticker-symbol">{item.symbol}</span>
-                )}
-              </div>
-              <div className="ticker-price">
-                {scaledPrice !== null
-                  ? scaledPrice.toLocaleString("en-US", {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })
-                  : "---"}
-              </div>
-              <div className="ticker-percent-col">
-                {quote ? (
-                  <div
-                    className={
-                      "ticker-change " + (isPositive ? "positive" : "negative")
-                    }
-                  >
-                    <span>
-                      {isPositive ? "+" : ""}
-                      {quote.changePercent.toFixed(2)}%
+            <div key={item.symbol} className={'ticker-wrapper' + (isOpen ? ' expanded' : '')}>
+              <div className={'ticker-card clickable' + flashClass} onClick={() => toggleAccordion(item.symbol)}>
+                <div className="ticker-name-group">
+                  <span className="chevron">{isOpen ? '\u25BE' : '\u25B8'}</span>
+                  <span className="ticker-name">{item.label}</span>
+                  {item.label !== item.symbol && <span className="ticker-symbol">{item.symbol}</span>}
+                </div>
+                <div className="ticker-price">
+                  {scaledPrice !== null ? scaledPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '---'}
+                </div>
+                <div className="ticker-percent-col">
+                  {quote ? (
+                    <div className={'ticker-change ' + (isPositive ? 'positive' : 'negative')}>
+                      <span>{isPositive ? '+' : ''}{quote.changePercent.toFixed(2)}%</span>
+                      <span className="triangle">{isPositive ? '\u25B2' : '\u25BC'}</span>
+                    </div>
+                  ) : (
+                    <span className="loading-text">Loading...</span>
+                  )}
+                </div>
+                <div className="ticker-amount-col">
+                  {scaledChange !== null ? (
+                    <span className={'ticker-amount ' + (isPositive ? 'positive' : 'negative')}>
+                      {scaledChange >= 0 ? '+' : ''}{scaledChange.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
-                    <span className="triangle">
-                      {isPositive ? "\u25B2" : "\u25BC"}
-                    </span>
-                  </div>
-                ) : (
-                  <span className="loading-text">Loading...</span>
-                )}
+                  ) : (
+                    <span className="loading-text">--</span>
+                  )}
+                  {isEditing && (
+                    <button className="remove-btn" onClick={(e) => handleRemoveTicker(e, item.symbol)} title="Remove ticker">X</button>
+                  )}
+                </div>
               </div>
-              <div className="ticker-amount-col">
-                {scaledChange !== null ? (
-                  <span
-                    className={
-                      "ticker-amount " + (isPositive ? "positive" : "negative")
-                    }
-                  >
-                    {scaledChange >= 0 ? "+" : ""}
-                    {scaledChange.toLocaleString("en-US", {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
-                  </span>
-                ) : (
-                  <span className="loading-text">--</span>
-                )}
-                {isEditing && (
-                  <button
-                    className="remove-btn"
-                    onClick={() => handleRemoveTicker(item.symbol)}
-                    title="Remove ticker"
-                  >
-                    X
-                  </button>
-                )}
-              </div>
+
+              {isOpen && (
+                <div className="accordion-panel">
+                  {tickerPoints.length > 0 ? (
+                    renderSvgChart(tickerPoints, mult, quote ? quote.prevClose : null, isPositive)
+                  ) : (
+                    <div className="chart-empty">Waiting for first live quote...</div>
+                  )}
+                </div>
+              )}
             </div>
           );
         })}
@@ -331,17 +357,12 @@ export default function App() {
           <span className={dotClass} />
           <span>{statusLabel}</span>
           {!isMarketOpen && (
-            <button
-              className="force-poll-btn"
-              onClick={() => setForcePoll(!forcePoll)}
-            >
-              {forcePoll ? "Pause" : "Poll After-Hours"}
+            <button className="force-poll-btn" onClick={() => setForcePoll(!forcePoll)}>
+              {forcePoll ? 'Pause' : 'Poll After-Hours'}
             </button>
           )}
         </div>
-        <span>
-          Updated: {lastUpdated ? lastUpdated.toLocaleTimeString() : "--:--:--"}
-        </span>
+        <span>Updated: {lastUpdated ? lastUpdated.toLocaleTimeString() : '--:--:--'}</span>
       </footer>
     </div>
   );
