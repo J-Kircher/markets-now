@@ -18,11 +18,20 @@ const INTERVAL_OPTIONS = [
 ];
 
 const API_KEY = (process.env.REACT_APP_FINNHUB_KEY || '').trim();
+const HISTORY_PREFIX = 'markets_now_history_';
 
 const getTodayKey = () => {
   const now = new Date();
   const etStr = now.toLocaleDateString('en-US', { timeZone: 'America/New_York' });
-  return 'markets_now_history_' + etStr;
+  return HISTORY_PREFIX + etStr;
+};
+
+const pruneOldHistory = (todayKey) => {
+  Object.keys(localStorage).forEach((key) => {
+    if (key.startsWith(HISTORY_PREFIX) && key !== todayKey) {
+      localStorage.removeItem(key);
+    }
+  });
 };
 
 export default function App() {
@@ -37,13 +46,16 @@ export default function App() {
   });
 
   const [history, setHistory] = useState(() => {
-    const savedHist = localStorage.getItem(getTodayKey());
+    const todayKey = getTodayKey();
+    pruneOldHistory(todayKey);
+    const savedHist = localStorage.getItem(todayKey);
     return savedHist ? JSON.parse(savedHist) : {};
   });
 
   const [quotes, setQuotes] = useState({});
   const [flashes, setFlashes] = useState({});
   const [expandedSymbol, setExpandedSymbol] = useState(null);
+  const [hoverIdx, setHoverIdx] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [isMarketOpen, setIsMarketOpen] = useState(true);
   const [forcePoll, setForcePoll] = useState(false);
@@ -128,6 +140,9 @@ export default function App() {
           return { ...prev, ...updatedQuotes };
         });
 
+        const todayKey = getTodayKey();
+        pruneOldHistory(todayKey);
+
         setHistory((prevHist) => {
           const nextHist = { ...prevHist };
           Object.keys(updatedQuotes).forEach((sym) => {
@@ -139,7 +154,7 @@ export default function App() {
             if (list.length > 800) list.shift();
             nextHist[sym] = list;
           });
-          localStorage.setItem(getTodayKey(), JSON.stringify(nextHist));
+          localStorage.setItem(todayKey, JSON.stringify(nextHist));
           return nextHist;
         });
 
@@ -193,7 +208,10 @@ export default function App() {
   const handleRemoveTicker = (e, symbolToRemove) => {
     e.stopPropagation();
     setTickers(tickers.filter((t) => t.symbol !== symbolToRemove));
-    if (expandedSymbol === symbolToRemove) setExpandedSymbol(null);
+    if (expandedSymbol === symbolToRemove) {
+      setExpandedSymbol(null);
+      setHoverIdx(null);
+    }
   };
 
   const handleReset = () => {
@@ -203,7 +221,27 @@ export default function App() {
 
   const toggleAccordion = (symbol) => {
     if (isEditing) return;
+    setHoverIdx(null);
     setExpandedSymbol((prev) => (prev === symbol ? null : symbol));
+  };
+
+  const handleChartMouseMove = (e, count) => {
+    if (count <= 1) {
+      setHoverIdx(0);
+      return;
+    }
+    const svg = e.currentTarget;
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return;
+
+    const svgX = pt.matrixTransform(ctm.inverse()).x;
+    const pad = 10;
+    const plotWidth = 560 - pad * 2;
+    const relX = Math.max(0, Math.min(1, (svgX - pad) / plotWidth));
+    setHoverIdx(Math.round(relX * (count - 1)));
   };
 
   const renderSvgChart = (points, mult, prevClose, isPositive) => {
@@ -221,12 +259,16 @@ export default function App() {
     const coords = scaled.map((val, idx) => {
       const x = scaled.length === 1 ? w / 2 : pad + (idx / (scaled.length - 1)) * (w - pad * 2);
       const y = h - pad - ((val - minVal) / span) * (h - pad * 2);
-      return x.toFixed(1) + ',' + y.toFixed(1);
+      return { x, y };
     });
 
+    const coordStr = coords.map((c) => c.x.toFixed(1) + ',' + c.y.toFixed(1)).join(' ');
     const prevY = (h - pad - ((scaledPrev - minVal) / span) * (h - pad * 2)).toFixed(1);
-    const areaPoints =
-      pad + ',' + (h - pad) + ' ' + coords.join(' ') + ' ' + (w - pad) + ',' + (h - pad);
+    const areaPoints = pad + ',' + (h - pad) + ' ' + coordStr + ' ' + (w - pad) + ',' + (h - pad);
+    const activePoint = hoverIdx !== null && coords[hoverIdx] ? coords[hoverIdx] : null;
+    const activeData = hoverIdx !== null && points[hoverIdx] ? points[hoverIdx] : null;
+    const firstTime = points[0] ? points[0].time : '';
+    const lastTime = points[points.length - 1] ? points[points.length - 1].time : '';
 
     return (
       <div className="chart-box">
@@ -234,20 +276,28 @@ export default function App() {
           <span>High: {Math.max(...scaled).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
           <span>Low: {Math.min(...scaled).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
           <span>Prev Close: {scaledPrev.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-          <span>{points.length} ticks today</span>
+          {activeData ? (
+            <span className="chart-hover-readout">
+              {activeData.time}: {(activeData.price * mult).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </span>
+          ) : (
+            <span>{points.length} ticks today</span>
+          )}
         </div>
-        <svg viewBox={'0 0 ' + w + ' ' + h} className="intraday-svg">
+        <svg viewBox={'0 0 ' + w + ' ' + h} className="intraday-svg" onMouseMove={(e) => handleChartMouseMove(e, points.length)} onMouseLeave={() => setHoverIdx(null)}>
           <line x1={pad} y1={prevY} x2={w - pad} y2={prevY} stroke="#94a3b8" strokeDasharray="4 4" strokeWidth="1.2" />
           {scaled.length > 1 && <polygon points={areaPoints} fill={strokeColor} fillOpacity="0.14" />}
-          {scaled.length > 1 ? (
-            <polyline fill="none" stroke={strokeColor} strokeWidth="2.5" points={coords.join(' ')} />
-          ) : (
-            <circle cx={w / 2} cy={prevY} r="4.5" fill={strokeColor} />
+          {scaled.length > 1 ? <polyline fill="none" stroke={strokeColor} strokeWidth="2.5" points={coordStr} /> : <circle cx={w / 2} cy={prevY} r="4.5" fill={strokeColor} />}
+          {activePoint && (
+            <g>
+              <line x1={activePoint.x} y1={pad} x2={activePoint.x} y2={h - pad} stroke="#475569" strokeWidth="1" strokeDasharray="3 3" />
+              <circle cx={activePoint.x} cy={activePoint.y} r="4.5" fill={strokeColor} stroke="#ffffff" strokeWidth="1.5" />
+            </g>
           )}
         </svg>
         <div className="chart-times">
-          <span>{points[0].time}</span>
-          <span>{points[points.length - 1].time}</span>
+          <span>{firstTime}</span>
+          <span>{lastTime}</span>
         </div>
       </div>
     );
@@ -340,11 +390,7 @@ export default function App() {
 
               {isOpen && (
                 <div className="accordion-panel">
-                  {tickerPoints.length > 0 ? (
-                    renderSvgChart(tickerPoints, mult, quote ? quote.prevClose : null, isPositive)
-                  ) : (
-                    <div className="chart-empty">Waiting for first live quote...</div>
-                  )}
+                  {tickerPoints.length > 0 ? renderSvgChart(tickerPoints, mult, quote ? quote.prevClose : null, isPositive) : <div className="chart-empty">Waiting for first live quote...</div>}
                 </div>
               )}
             </div>
