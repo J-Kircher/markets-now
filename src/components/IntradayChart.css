@@ -1,6 +1,8 @@
 .chart-meta {
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  height: 22px;
   font-size: 0.78rem;
   font-weight: 700;
   color: #334155;
