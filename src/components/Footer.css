@@ -43,3 +43,8 @@
 .force-poll-btn:hover {
   background: rgba(147, 197, 253, 0.15);
 }
+
+.force-poll-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

@@ -33,6 +33,7 @@ export default function useMarketData(tickers, pollInterval, onError) {
 
   const [quotes, setQuotes] = useState({});
   const [flashes, setFlashes] = useState({});
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [isMarketOpen, setIsMarketOpen] = useState(true);
   const [forcePoll, setForcePoll] = useState(false);
@@ -53,6 +54,7 @@ export default function useMarketData(tickers, pollInterval, onError) {
         return;
       }
 
+      setIsRefreshing(true);
       try {
         const results = await Promise.all(
           tickers.map(async (item) => {
@@ -119,6 +121,8 @@ export default function useMarketData(tickers, pollInterval, onError) {
         onError('');
       } catch (err) {
         onError('Fetch failed: ' + err.message);
+      } finally {
+        setIsRefreshing(false);
       }
     },
     [tickers, forcePoll, onError]
@@ -157,6 +161,7 @@ export default function useMarketData(tickers, pollInterval, onError) {
     quotes,
     flashes,
     history,
+    isRefreshing,
     lastUpdated,
     isMarketOpen,
     forcePoll,

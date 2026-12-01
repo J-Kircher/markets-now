@@ -47,6 +47,7 @@ export default function App() {
     quotes,
     flashes,
     history,
+    isRefreshing,
     lastUpdated,
     isMarketOpen,
     forcePoll,
@@ -129,6 +130,7 @@ export default function App() {
         forcePoll={forcePoll}
         secondsUntilNext={secondsUntilNext}
         lastUpdated={lastUpdated}
+        isRefreshing={isRefreshing}
         onToggleForcePoll={toggleForcePoll}
         onRefreshNow={refreshNow}
       />

@@ -6,6 +6,7 @@ export default function Footer({
   forcePoll,
   secondsUntilNext,
   lastUpdated,
+  isRefreshing,
   onToggleForcePoll,
   onRefreshNow,
 }) {
@@ -33,8 +34,12 @@ export default function Footer({
 
       <div className="status-group">
         <span>Updated: {lastUpdated ? lastUpdated.toLocaleTimeString() : '--:--:--'}</span>
-        <button className="force-poll-btn" onClick={onRefreshNow}>
-          Refresh Now
+        <button
+          className="force-poll-btn"
+          onClick={onRefreshNow}
+          disabled={isRefreshing}
+        >
+          {isRefreshing ? 'Refreshing...' : 'Refresh Now'}
         </button>
       </div>
     </footer>
