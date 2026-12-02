@@ -1,14 +1,17 @@
 # Markets Now
 
-A real-time React stock and index dashboard tracking live quotes via Finnhub API in a borderless Microsoft Edge window during US market hours.
+A real-time React dashboard tracking live stock/index quotes via Finnhub API during US market hours.
 
 ## Key Features
-- **Default Watchlist:** DIA (`100x` multiplier), SPY (`10x` multiplier), QQQ (`37x` multiplier), FEZ, and NVDA.
-- **Layout & Animations:** Four-column display with price-flash green/red updates and customizable watchlists/refresh intervals.
-- **Market-Hours Awareness:** Auto-polls US market hours (`9:30 AM - 4:00 PM ET`, Mon–Fri) with a live 1-second countdown and after-hours toggle.
+- **Watchlist:** DIA, SPY, QQQ, FEZ, and NVDA with custom multipliers.
+- **Charts & UI:** Expandable SVG session charts, price-flash indicators, and market-hours auto-polling (`9:30 AM - 4:00 PM ET`).
+
+## Project Structure
+- `src/App.js` - Main layout and state.
+- `src/hooks/useMarketData.js` - Finnhub polling, market clock, and session history.
+- `src/components/` - Modular UI components (`Header`, `CustomizePanel`, `TickerCard`, `IntradayChart`, `Footer`).
 
 ## Quick Setup
-1. **Install dependencies:** `npm install`
-2. **Configure `.env`:** Add your `finnhub.io` API key (`REACT_APP_FINNHUB_KEY=your_key`)
-3. **Run dev mode:** `npm start`
-4. **Build & Launch:** Run `npm run build`, install `http-server`, and use the included **`MarketsNow.bat`** script to launch a borderless Edge window on port `1969`.
+1. `npm install`
+2. Add `REACT_APP_FINNHUB_KEY=your_key` to `.env`
+3. Run `npm start` (or use `MarketsNow.bat` for a borderless Edge window).
