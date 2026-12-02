@@ -3,9 +3,21 @@ import { useState, useEffect, useCallback } from 'react';
 const API_KEY = (process.env.REACT_APP_FINNHUB_KEY || '').trim();
 const HISTORY_PREFIX = 'markets_now_history_';
 
-const getTodayKey = () => {
-  const etStr = new Date().toLocaleDateString('en-US', { timeZone: 'America/New_York' });
-  return HISTORY_PREFIX + etStr;
+const getTradingSessionKey = () => {
+  const etNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
+  const day = etNow.getDay();
+  const mins = etNow.getHours() * 60 + etNow.getMinutes();
+
+  // Before 9:30 AM ET on a weekday, or anytime on Saturday/Sunday, roll back to the last trading day
+  if (day === 0) {
+    etNow.setDate(etNow.getDate() - 2); // Sunday -> Friday
+  } else if (day === 6) {
+    etNow.setDate(etNow.getDate() - 1); // Saturday -> Friday
+  } else if (mins < 570) {
+    etNow.setDate(etNow.getDate() - (day === 1 ? 3 : 1)); // Mon pre-market -> Fri; Tue-Fri pre-market -> yesterday
+  }
+
+  return HISTORY_PREFIX + etNow.toLocaleDateString('en-US');
 };
 
 const pruneOldHistory = (todayKey) => {
@@ -24,12 +36,12 @@ const checkMarketStatus = () => {
 };
 
 export default function useMarketData(tickers, pollInterval, onError) {
-  const [history, setHistory] = useState(() => {
-    const todayKey = getTodayKey();
-    pruneOldHistory(todayKey);
-    const savedHist = localStorage.getItem(todayKey);
+    const [history, setHistory] = useState(() => {
+    const sessionKey = getTradingSessionKey();
+    pruneOldHistory(sessionKey);
+    const savedHist = localStorage.getItem(sessionKey);
     return savedHist ? JSON.parse(savedHist) : {};
-  });
+    });
 
   const [quotes, setQuotes] = useState({});
   const [flashes, setFlashes] = useState({});
@@ -101,20 +113,22 @@ export default function useMarketData(tickers, pollInterval, onError) {
           return { ...prev, ...updatedQuotes };
         });
 
-        const todayKey = getTodayKey();
-        pruneOldHistory(todayKey);
+        const sessionKey = getTradingSessionKey();
+        const isNewSession = !localStorage.getItem(sessionKey);
+        pruneOldHistory(sessionKey);
+
         setHistory((prevHist) => {
-          const nextHist = { ...prevHist };
-          Object.keys(updatedQuotes).forEach((sym) => {
+        const nextHist = isNewSession ? {} : { ...prevHist };
+        Object.keys(updatedQuotes).forEach((sym) => {
             const list = nextHist[sym] ? [...nextHist[sym]] : [];
             if (list.length === 0 || list[list.length - 1].time !== nowLabel) {
-              list.push({ time: nowLabel, price: updatedQuotes[sym].price });
+            list.push({ time: nowLabel, price: updatedQuotes[sym].price });
             }
             if (list.length > 800) list.shift();
             nextHist[sym] = list;
-          });
-          localStorage.setItem(todayKey, JSON.stringify(nextHist));
-          return nextHist;
+        });
+        localStorage.setItem(sessionKey, JSON.stringify(nextHist));
+        return nextHist;
         });
 
         setLastUpdated(new Date());
