@@ -9,6 +9,7 @@ export default function TickerCard({
   isOpen,
   isEditing,
   historyPoints,
+  sessionDate,
   onToggle,
   onRemove,
 }) {
@@ -79,6 +80,7 @@ export default function TickerCard({
             multiplier={mult}
             prevClose={quote ? quote.prevClose : null}
             isPositive={isPositive}
+            sessionDate={sessionDate}
           />
         </div>
       )}

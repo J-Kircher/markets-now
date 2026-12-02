@@ -47,6 +47,7 @@ export default function App() {
     quotes,
     flashes,
     history,
+    sessionDate,
     isRefreshing,
     lastUpdated,
     isMarketOpen,
@@ -119,6 +120,7 @@ export default function App() {
             isOpen={expandedSymbol === item.symbol}
             isEditing={isEditing}
             historyPoints={history[item.symbol] || []}
+            sessionDate={sessionDate}
             onToggle={toggleAccordion}
             onRemove={handleRemoveTicker}
           />

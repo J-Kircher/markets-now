@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import './IntradayChart.css';
 
-export default function IntradayChart({ points, multiplier, prevClose, isPositive }) {
+export default function IntradayChart({ points, multiplier, prevClose, isPositive, sessionDate }) {
   const [hoverIdx, setHoverIdx] = useState(null);
 
   if (!points || points.length === 0) {
@@ -54,6 +54,7 @@ export default function IntradayChart({ points, multiplier, prevClose, isPositiv
   return (
     <div className="chart-box">
       <div className="chart-meta">
+        <span>Session: {sessionDate}</span>
         <span>High: {Math.max(...scaled).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
         <span>Low: {Math.min(...scaled).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
         <span>Prev Close: {scaledPrev.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
