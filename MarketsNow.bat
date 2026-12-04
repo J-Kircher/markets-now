@@ -6,6 +6,6 @@ start /min "MarketsNowServer" cmd /c "http-server build -a 127.0.0.1 -p 1969 -c-
 
 timeout /t 2 /nobreak >nul
 
-start /wait "" msedge --app=http://127.0.0.1:1969 --user-data-dir="%TEMP%\MarketsNowProfile" --window-size=950,600
+start /wait "" msedge --app=http://127.0.0.1:1969 --user-data-dir="%TEMP%\MarketsNowProfile" --window-size=950,600 --disable-background-timer-throttling --disable-renderer-backgrounding
 
 taskkill /FI "WINDOWTITLE eq MarketsNowServer*" /T /F >nul 2>&1
