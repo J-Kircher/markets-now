@@ -39,10 +39,18 @@
   padding-top: 10px;
   border-top: 1px solid rgba(255, 255, 255, 0.15);
   display: flex;
+  justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
   font-size: 0.9rem;
   font-weight: 600;
+}
+
+.interval-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .interval-row select {
@@ -54,4 +62,19 @@
   color: #111827;
   background-color: #ffffff;
   cursor: pointer;
+}
+
+.clear-data-btn {
+  background-color: #991b1b;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 6px 12px;
+  border-radius: 3px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.clear-data-btn:hover {
+  background-color: #b91c1c;
 }

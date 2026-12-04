@@ -174,6 +174,15 @@ export default function useMarketData(tickers, pollInterval, onError) {
     setSecondsUntilNext(pollInterval);
   };
 
+  const clearHistory = () => {
+    Object.keys(localStorage).forEach((key) => {
+      if (key.startsWith(HISTORY_PREFIX)) {
+        localStorage.removeItem(key);
+      }
+    });
+    setHistory({});
+  };
+  
   const sessionDate = getTradingSessionDate().toLocaleDateString('en-US', {
     month: '2-digit',
     day: '2-digit',
@@ -192,5 +201,6 @@ export default function useMarketData(tickers, pollInterval, onError) {
     secondsUntilNext,
     toggleForcePoll: () => setForcePoll((prev) => !prev),
     refreshNow,
+    clearHistory,
   };
 }

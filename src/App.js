@@ -55,6 +55,7 @@ export default function App() {
     secondsUntilNext,
     toggleForcePoll,
     refreshNow,
+    clearHistory,
   } = useMarketData(tickers, pollInterval, setErrorMsg);
 
   const handleAddTicker = (rawSymbol, rawLabel) => {
@@ -77,6 +78,19 @@ export default function App() {
   const handleReset = () => {
     setTickers(DEFAULT_TICKERS);
     setPollInterval(30);
+  };
+
+  const handleClearAllData = () => {
+    if (!window.confirm('Clear all saved tickers, settings, and chart history?')) {
+      return;
+    }
+    localStorage.removeItem('markets_now_tickers');
+    localStorage.removeItem('markets_now_interval');
+    clearHistory();
+    setTickers(DEFAULT_TICKERS);
+    setPollInterval(30);
+    setExpandedSymbol(null);
+    setErrorMsg('');
   };
 
   const toggleAccordion = (symbol) => {
@@ -107,6 +121,7 @@ export default function App() {
           onChangeInterval={setPollInterval}
           onAddTicker={handleAddTicker}
           onReset={handleReset}
+          onClearData={handleClearAllData}
         />
       )}
 
