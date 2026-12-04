@@ -151,21 +151,30 @@ export default function useMarketData(tickers, pollInterval, onError) {
   }, [fetchQuotes, pollInterval]);
 
   useEffect(() => {
+    fetchQuotes(true);
+    let targetTime = Date.now() + pollInterval * 1000;
+    setSecondsUntilNext(pollInterval);
+
     const timer = setInterval(() => {
       const open = checkMarketStatus();
       setIsMarketOpen(open);
+
       if (!open && !forcePoll) {
+        targetTime = Date.now() + pollInterval * 1000;
         setSecondsUntilNext(pollInterval);
         return;
       }
-      setSecondsUntilNext((prev) => {
-        if (prev <= 1) {
-          fetchQuotes(false);
-          return pollInterval;
-        }
-        return prev - 1;
-      });
+
+      const remaining = Math.ceil((targetTime - Date.now()) / 1000);
+      if (remaining <= 0) {
+        fetchQuotes(false);
+        targetTime = Date.now() + pollInterval * 1000;
+        setSecondsUntilNext(pollInterval);
+      } else {
+        setSecondsUntilNext(remaining);
+      }
     }, 1000);
+
     return () => clearInterval(timer);
   }, [fetchQuotes, forcePoll, pollInterval]);
 
