@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
 const API_KEY = (process.env.REACT_APP_FINNHUB_KEY || '').trim();
 const HISTORY_PREFIX = 'markets_now_history_';
@@ -53,6 +53,7 @@ export default function useMarketData(tickers, pollInterval, onError) {
   const [isMarketOpen, setIsMarketOpen] = useState(true);
   const [forcePoll, setForcePoll] = useState(false);
   const [secondsUntilNext, setSecondsUntilNext] = useState(pollInterval);
+  const targetTimeRef = useRef(Date.now() + pollInterval * 1000);
 
   useEffect(() => {
     setSecondsUntilNext(pollInterval);
@@ -152,7 +153,7 @@ export default function useMarketData(tickers, pollInterval, onError) {
 
   useEffect(() => {
     fetchQuotes(true);
-    let targetTime = Date.now() + pollInterval * 1000;
+    targetTimeRef.current = Date.now() + pollInterval * 1000;
     setSecondsUntilNext(pollInterval);
 
     const timer = setInterval(() => {
@@ -160,15 +161,15 @@ export default function useMarketData(tickers, pollInterval, onError) {
       setIsMarketOpen(open);
 
       if (!open && !forcePoll) {
-        targetTime = Date.now() + pollInterval * 1000;
+        targetTimeRef.current = Date.now() + pollInterval * 1000;
         setSecondsUntilNext(pollInterval);
         return;
       }
 
-      const remaining = Math.ceil((targetTime - Date.now()) / 1000);
+      const remaining = Math.ceil((targetTimeRef.current - Date.now()) / 1000);
       if (remaining <= 0) {
         fetchQuotes(false);
-        targetTime = Date.now() + pollInterval * 1000;
+        targetTimeRef.current = Date.now() + pollInterval * 1000;
         setSecondsUntilNext(pollInterval);
       } else {
         setSecondsUntilNext(remaining);
@@ -180,6 +181,7 @@ export default function useMarketData(tickers, pollInterval, onError) {
 
   const refreshNow = () => {
     fetchQuotes(true);
+    targetTimeRef.current = Date.now() + pollInterval * 1000;
     setSecondsUntilNext(pollInterval);
   };
 
